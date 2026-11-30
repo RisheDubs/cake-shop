@@ -56,6 +56,7 @@ Then open `api/requests.http` and click **Send Request**, or press **F5** to deb
 
 ## Git setup (first time)
 
+
 ```bash
 git init -b main
 git add -A
