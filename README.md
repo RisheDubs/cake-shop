@@ -40,6 +40,7 @@ cake-shop/
 
 ```
 
+
 ## Quick start
 
 **Install once:** [Go (latest)](https://go.dev/dl/), [Git](https://git-scm.com), [VS Code](https://code.visualstudio.com), [GitHub CLI](https://cli.github.com). From Sprint 2: [AWS CLI](https://aws.amazon.com/cli/) and [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).
