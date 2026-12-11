@@ -17,6 +17,7 @@ Online cake shop with an AI ordering assistant. Cakes are the hero: customers br
 
 ## Repository layout
 
+
 ```
 cake-shop/
 ├── api/                 Go backend (one module, two Lambdas: api + chat)
