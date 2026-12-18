@@ -111,6 +111,6 @@ web/
    `NEXT_PUBLIC_COGNITO_USER_POOL_ID`, `NEXT_PUBLIC_COGNITO_CLIENT_ID` (from the SAM stack outputs). Redeploy after changes.
 4. Add the Amplify URL (and later the custom domain) to the API's `AllowedOrigins` parameter (CORS for the API **and**
    the images bucket, for photo uploads), then redeploy the stack.
-5. Cashfree: the API sends customers back to `<site>/order?id=<orderId>`. `<site>` is the **first** origin in the
-   stack's `AllowedOrigins`, so list the Amplify URL first.
+5. Cashfree: the API sends customers back to `<site>/order/?id=<orderId>`, which matches the static export, so no
+   rewrite is needed. `<site>` is the **first** origin in the stack's `AllowedOrigins`, so list the Amplify URL first.
 6. Optional rewrite for unknown paths: source `/<*>`, target `/404.html`, type `404 (Rewrite)`.

@@ -81,7 +81,7 @@ func (h orderHandlers) startPayment(r *http.Request, o orders.Order) (orders.Ord
 		CustomerName:  o.Customer.Name,
 		CustomerEmail: o.Customer.Email,
 		CustomerPhone: o.Customer.Phone,
-		ReturnURL:     strings.TrimRight(h.d.SiteURL, "/") + "/order?id=" + o.ID,
+		ReturnURL:     strings.TrimRight(h.d.SiteURL, "/") + "/order/?id=" + o.ID, // static export serves /order/index.html
 		NotifyURL:     notify,
 	})
 	if err != nil {

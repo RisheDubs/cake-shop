@@ -145,7 +145,7 @@ pincode = 6 digits. The slot must be available for every cake in the order (long
 `payment.environment` is `sandbox`, `production` or `fake`. With `fake`, the website shows a "Simulate payment" button
 that calls `POST /v1/dev/orders/{id}/simulate-payment`. With `sandbox`/`production`, the website opens Cashfree
 checkout (JS SDK `@cashfreepayments/cashfree-js`, `cashfree.checkout({ paymentSessionId, redirectTarget: "_self" })`).
-Cashfree returns the customer to `<site>/order?id=<orderId>`, which polls `GET /v1/orders/{id}` until the status leaves
+Cashfree returns the customer to `<site>/order/?id=<orderId>`, which polls `GET /v1/orders/{id}` until the status leaves
 `pending_payment`.
 
 ### Order
