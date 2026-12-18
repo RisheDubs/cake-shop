@@ -29,3 +29,11 @@ build:          ## Linux ARM64 binary for Lambda (Graviton is cheaper)
 # Called by `sam build` (BuildMethod: makefile). Must output a file named "bootstrap".
 build-ApiFunction:
 	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w" -o $(ARTIFACTS_DIR)/bootstrap ./cmd/server
+
+# The chat Lambda runs the same binary (API Gateway sends it only POST /v1/chat).
+build-ChatFunction:
+	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -ldflags="-s -w" -o $(ARTIFACTS_DIR)/bootstrap ./cmd/server
+
+TABLE ?= cakeshop-dev
+seed:           ## Load the sample menu into DynamoDB: make seed TABLE=cakeshop-dev [FILE=menu.json]
+	go run ./cmd/seed -table $(TABLE) $(if $(FILE),-file $(FILE),)
