@@ -61,8 +61,10 @@ type Filter struct {
 	OnlyAvailable bool
 }
 
-// Repository is implemented by the storage layer (in-memory now, DynamoDB in Sprint 2).
+// Repository is implemented by the storage layer (store.Memory locally, store.Dynamo on AWS).
 type Repository interface {
 	ListCakes() ([]Cake, error)
 	GetCake(id string) (Cake, error)
+	SaveCake(c Cake) error      // create or replace
+	DeleteCake(id string) error // ErrNotFound if missing
 }

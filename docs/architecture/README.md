@@ -161,15 +161,15 @@ sequenceDiagram
   LLM-->>CH: tool_use: check_delivery_slots(Thu)
   CH->>S: orders.AvailableSlots
   LLM-->>CH: final answer (price, ingredients, slots)
-  CH-->>U: answer + "Create order" button
+  CH-->>U: answer + "Add to cart" card
   U->>CH: "Yes, 4-6pm"
-  CH->>S: create_draft_order -> checkout link
+  CH->>S: prepare_order -> priced suggestion (no order stored)
 ```
 
 **AI rules**
 
 1. Prices, sizes, ingredients, allergens and slots come only from tools. The system prompt forbids stating them otherwise.
-2. The chat can create a **draft** order and hand over a checkout link. It never takes payment.
+2. The chat prepares a **draft** order (`prepare_order`): a priced, slot-checked suggestion the website shows as an "Add to cart" card. Nothing is stored or reserved until the signed-in customer checks out. It never takes payment.
 3. Limits: max turns per session, max output tokens, per-IP throttling at API Gateway.
 4. History stored in DynamoDB with a 30-day TTL (auto-deleted).
 5. Replies in English by default; Hindi or Kannada if the client wants (decided in Sprint 6).
@@ -177,7 +177,7 @@ sequenceDiagram
 
 ## 5. Data model
 
-See [data-model.md](data-model.md). One DynamoDB table, `PK`/`SK` keys plus one index (`GSI1`).
+See [data-model.md](data-model.md). One DynamoDB table, `PK`/`SK` keys plus two indexes (`GSI1`: catalogue and customer orders, `GSI2`: orders by delivery day).
 
 ## 6. API contract
 

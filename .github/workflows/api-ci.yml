@@ -28,6 +28,49 @@ jobs:
       - name: Build Lambda binary
         run: GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o bin/bootstrap ./cmd/server
 
-  # Sprint 2: add a "deploy-dev" job (push to develop) and "deploy-prod" job (push to main)
-  # using aws-actions/configure-aws-credentials with a GitHub OIDC role, then
-  # `sam build && sam deploy --config-env <stage> --no-confirm-changeset`.
+  # Deploys the cakeshop-dev stack on every push to develop, once the OIDC role exists
+  # (infra/github-oidc.yaml) and these repo variables are set (Settings > Secrets and variables
+  # > Actions > Variables): AWS_DEPLOY_ROLE_ARN, LAMBDA_ADAPTER_LAYER_ARN, ALLOWED_ORIGINS,
+  # and optionally PAYMENTS_MODE (off|cashfree) and AI_MODEL_ID. Without the role variable the
+  # job is skipped, so CI stays green before AWS is set up.
+  deploy-dev:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    environment: dev
+    permissions:
+      id-token: write   # OIDC token for AWS
+      contents: read
+    concurrency: deploy-dev
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: api/go.sum
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - name: Build
+        run: sam build
+      - name: Deploy
+        run: >
+          sam deploy --config-env ci --no-progressbar
+          --parameter-overrides
+          "Stage=dev"
+          "LambdaAdapterLayerArn=${{ vars.LAMBDA_ADAPTER_LAYER_ARN }}"
+          "AllowedOrigins=${{ vars.ALLOWED_ORIGINS || 'http://localhost:3000' }}"
+          "PaymentsMode=${{ vars.PAYMENTS_MODE || 'off' }}"
+          "AiModelId=${{ vars.AI_MODEL_ID }}"
+      - name: Smoke test
+        run: |
+          URL=$(aws cloudformation describe-stacks --stack-name cakeshop-dev \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
+          curl -fsS "$URL/health" && curl -fsS "$URL/v1/cakes" | head -c 300

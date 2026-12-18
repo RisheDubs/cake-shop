@@ -60,7 +60,7 @@ type Quote struct {
 // Quote prices a cake/size/quantity combination.
 func (s *Service) Quote(cakeID, sizeID string, qty int) (Quote, error) {
 	if qty < 1 || qty > 20 {
-		return Quote{}, fmt.Errorf("quantity must be between 1 and 20")
+		return Quote{}, fmt.Errorf("%w: quantity must be between 1 and 20", ErrInvalid)
 	}
 	c, err := s.repo.GetCake(cakeID)
 	if err != nil {
