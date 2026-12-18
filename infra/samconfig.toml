@@ -16,6 +16,16 @@ confirm_changeset = true
 parameter_overrides = "Stage=dev AllowedOrigins=http://localhost:3000"
 tags = "project=cakeshop stage=dev"
 
+[ci.deploy.parameters]
+# Used by GitHub Actions (deploy-dev job): same stack as dev, credentials come from the OIDC role.
+stack_name = "cakeshop-dev"
+region = "ap-south-1"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+fail_on_empty_changeset = false
+tags = "project=cakeshop stage=dev"
+
 [prod.deploy.parameters]
 # Prod will live in the client's own AWS account (decided in Sprint 12).
 stack_name = "cakeshop-prod"

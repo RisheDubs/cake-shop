@@ -1,0 +1,80 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  One-time setup in the cakeshop-dev account: lets GitHub Actions deploy the cakeshop-dev
+  stack with short-lived credentials (OIDC). No access keys are created or stored.
+  Deploy once with:
+    aws cloudformation deploy --profile cakeshop-dev --region ap-south-1 \
+      --stack-name cakeshop-github-oidc --template-file infra/github-oidc.yaml \
+      --capabilities CAPABILITY_NAMED_IAM
+  then copy the DeployRoleArn output into the GitHub repo variable AWS_DEPLOY_ROLE_ARN.
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Default: RisheDubs/cake-shop
+  ExistingOidcProviderArn:
+    Type: String
+    Default: ""
+    Description: >
+      Leave empty unless the account already has the provider token.actions.githubusercontent.com
+      (then paste its ARN here, because an account can only have one).
+
+Conditions:
+  CreateProvider: !Equals [!Ref ExistingOidcProviderArn, ""]
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+      ThumbprintList: [6938fd4d98bab03faadb97b34396831e3780aea1]   # AWS no longer checks it for GitHub; required field
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: cakeshop-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If [CreateProvider, !Ref GitHubOidcProvider, !Ref ExistingOidcProviderArn]
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                # Only pushes to develop (dev stack) may deploy. Pull requests from forks cannot.
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/develop
+      ManagedPolicyArns:
+        # Everything except IAM ...
+        - arn:aws:iam::aws:policy/PowerUserAccess
+      Policies:
+        - PolicyName: manage-cakeshop-roles-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # ... plus IAM only for the roles SAM creates for this stack's functions.
+              - Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:UpdateAssumeRolePolicy
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:PassRole
+                Resource: !Sub arn:aws:iam::${AWS::AccountId}:role/cakeshop-dev-*
+
+Outputs:
+  DeployRoleArn:
+    Description: GitHub repo variable AWS_DEPLOY_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn
