@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/*
+  ============================================================
+  DESIGN TOKENS — the ONE place for brand colours and fonts.
+  Swap these to restyle the whole site (e.g. to match a GetLayers
+  section). Components only use the Tailwind names below
+  (bg-cream, text-cocoa, bg-raspberry, font-display, ...).
+  ============================================================
+*/
+:root {
+  --cream: #fbf6ee;        /* page background */
+  --ivory: #fffdf8;        /* cards, panels */
+  --sugar: #f5ece0;        /* subtle fills, chips */
+  --line: #eadfcf;         /* borders, dividers */
+  --cocoa: #3b2418;        /* main text, dark sections */
+  --cocoa-soft: #6b4a3a;   /* secondary text (AA on cream & ivory) */
+  --raspberry: #b0244f;    /* primary accent, buttons */
+  --raspberry-dark: #8e1b3f;
+  --rose: #f6d5dc;         /* soft accent fills */
+  --pistachio: #a9c48c;    /* secondary accent fills */
+  --pistachio-deep: #4a6634; /* secondary accent text (AA) */
+  --butter: #f6e3b4;
+  --caramel: #c9853f;
+  --warn: #9a3412;         /* allergen warning text */
+  --warn-bg: #fdebd3;
+  --radius-card: 1.5rem;
+  --shadow-soft: 0 1px 2px rgb(59 36 24 / 0.04), 0 8px 24px -8px rgb(59 36 24 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(59 36 24 / 0.05), 0 22px 44px -16px rgb(59 36 24 / 0.28);
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-ivory: var(--ivory);
+  --color-sugar: var(--sugar);
+  --color-line: var(--line);
+  --color-cocoa: var(--cocoa);
+  --color-cocoa-soft: var(--cocoa-soft);
+  --color-raspberry: var(--raspberry);
+  --color-raspberry-dark: var(--raspberry-dark);
+  --color-rose: var(--rose);
+  --color-pistachio: var(--pistachio);
+  --color-pistachio-deep: var(--pistachio-deep);
+  --color-butter: var(--butter);
+  --color-caramel: var(--caramel);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, serif;
+
+  --radius-card: var(--radius-card);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--cream);
+  color: var(--cocoa);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01";
+}
+
+::selection {
+  background: var(--rose);
+  color: var(--cocoa);
+}
+
+/* Visible, on-brand focus ring everywhere (keyboard users). */
+:focus-visible {
+  outline: 3px solid var(--raspberry);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- small reusable pieces (custom utilities) ---------- */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition
+    disabled:cursor-not-allowed disabled:opacity-50 select-none;
+}
+@utility btn-primary {
+  @apply btn bg-raspberry text-white shadow-soft hover:bg-raspberry-dark active:scale-[0.98];
+}
+@utility btn-dark {
+  @apply btn bg-cocoa text-cream hover:bg-black;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-ivory text-cocoa hover:border-cocoa/40;
+}
+@utility btn-sm {
+  @apply px-3.5 py-2 text-xs;
+}
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-line bg-ivory shadow-soft;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold text-cocoa;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-cocoa placeholder:text-cocoa-soft/70
+    outline-none focus-visible:outline-none transition focus:border-raspberry focus:ring-2 focus:ring-raspberry/20 aria-invalid:border-red-600;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-ivory px-3.5 py-2 text-sm font-medium text-cocoa
+    transition hover:border-cocoa/40 aria-pressed:border-cocoa aria-pressed:bg-cocoa aria-pressed:text-cream;
+}
+@utility eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.18em] text-raspberry;
+}
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

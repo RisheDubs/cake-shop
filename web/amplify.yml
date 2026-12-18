@@ -1,0 +1,23 @@
+# AWS Amplify Hosting build spec (static export, no SSR).
+# In the Amplify console: connect the repo, set "App root" / monorepo root to `web`,
+# and add the NEXT_PUBLIC_* environment variables (see README.md).
+version: 1
+applications:
+  - appRoot: web
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm use 22 || true
+            - npm ci
+        build:
+          commands:
+            - npm run build
+      artifacts:
+        baseDirectory: out
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*
+          - .next/cache/**/*
