@@ -35,17 +35,10 @@ func writeDomainError(w http.ResponseWriter, r *http.Request, err error) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", err.Error())
 	case errors.Is(err, payments.ErrNotConfigured):
 		writeError(w, http.StatusServiceUnavailable, "not_configured", err.Error())
-	case isQuantityError(err):
-		writeError(w, http.StatusBadRequest, "bad_request", err.Error())
 	default:
 		slog.Error("request failed", "err", err, "method", r.Method, "path", r.URL.Path)
 		writeError(w, http.StatusInternalServerError, "internal", "something went wrong, please try again")
 	}
-}
-
-// cakes.Service.Quote returns a plain error for a bad quantity.
-func isQuantityError(err error) bool {
-	return err != nil && err.Error() == "quantity must be between 1 and 20"
 }
 
 // readJSON decodes a small JSON body strictly.
