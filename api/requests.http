@@ -30,3 +30,58 @@ GET {{base}}/v1/cakes?occasion=new%20year
 
 ### Bad all value (expect 400)
 GET {{base}}/v1/cakes?all=maybe
+### ---------- Orders (local: AUTH_MODE=dev, PAYMENTS_MODE=fake) ----------
+@customer = Bearer dev:asha@example.com
+@owner = Bearer dev:owner@example.com:admin
+
+### Delivery slots for a cake (pick a date 2+ days ahead)
+GET {{base}}/v1/slots?date=2026-12-24&cake=pistachio-rose
+
+### Who am I
+GET {{base}}/v1/me
+Authorization: {{owner}}
+
+### Place an order (the server prices it; copy order.id from the reply)
+# @name create
+POST {{base}}/v1/orders
+Authorization: {{customer}}
+Content-Type: application/json
+
+{
+  "items": [{ "cakeId": "pistachio-rose", "sizeId": "8in", "quantity": 1, "messageOnCake": "Happy Birthday Asha" }],
+  "delivery": { "date": "2026-12-24", "slotId": "16-18" },
+  "customer": { "name": "Asha Rao", "phone": "9876543210" },
+  "address": { "line1": "12, 4th Cross", "line2": "Indiranagar", "city": "Bengaluru", "pincode": "560038" }
+}
+
+### Pretend the payment went through (fake payments only)
+POST {{base}}/v1/dev/orders/{{create.response.body.order.id}}/simulate-payment
+Authorization: {{customer}}
+
+### My orders
+GET {{base}}/v1/me/orders
+Authorization: {{customer}}
+
+### Owner: orders for the day
+GET {{base}}/v1/admin/orders?date=2026-12-24
+Authorization: {{owner}}
+
+### Owner: start baking
+PATCH {{base}}/v1/admin/orders/{{create.response.body.order.id}}
+Authorization: {{owner}}
+Content-Type: application/json
+
+{ "status": "baking" }
+
+### Owner: close a day
+PUT {{base}}/v1/admin/slots/2026-12-25
+Authorization: {{owner}}
+Content-Type: application/json
+
+{ "blocked": true }
+
+### Ask the baker (needs AI_MODEL_ID; otherwise 503)
+POST {{base}}/v1/chat
+Content-Type: application/json
+
+{ "message": "Eggless cake for 12 people on Thursday evening?" }
