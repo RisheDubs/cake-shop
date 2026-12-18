@@ -215,7 +215,6 @@ Resources:
           CASHFREE_ENV: !Ref CashfreeEnv
           CASHFREE_APP_ID_PARAM: !If [CashfreeOn, !Sub "/cakeshop/${Stage}/cashfree/app-id", ""]
           CASHFREE_SECRET_KEY_PARAM: !If [CashfreeOn, !Sub "/cakeshop/${Stage}/cashfree/secret-key", ""]
-          PUBLIC_API_URL: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
           IMAGES_BUCKET: !Ref ImagesBucket
           IMAGES_BASE_URL: !Sub https://${ImagesCdn.DomainName}
       Policies:
