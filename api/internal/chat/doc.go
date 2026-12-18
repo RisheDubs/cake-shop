@@ -13,8 +13,8 @@
 //	get_cake(cake_id)                            -> cakes.Service.Get
 //	quote(cake_id, size_id, quantity)            -> cakes.Service.Quote
 //	check_delivery_slots(date, cake_id)          -> orders.Service.AvailableSlots
-//	create_draft_order(cake_id, size_id, qty,
-//	                   slot_id, message_on_cake) -> orders.Service.CreateDraft (checkout link)
+//	prepare_order(cake_id, size_id, quantity,
+//	              date?, slot_id?, message_on_cake?) -> priced "Add to cart" suggestion
 //
 // Payment never happens inside the chat; the customer confirms on the checkout page.
 // Conversation history is stored in DynamoDB (PK CHAT#<session>) with a 30-day TTL.

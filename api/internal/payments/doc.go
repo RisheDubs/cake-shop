@@ -1,4 +1,4 @@
-// Package payments integrates Cashfree Payments (ADR 0008). Built in Sprint 5.
+// Package payments integrates Cashfree Payments (ADR 0008).
 //
 // Everything Cashfree-specific stays inside this package, so the rest of the code only
 // sees "create a payment for this order" and "this order is paid".
